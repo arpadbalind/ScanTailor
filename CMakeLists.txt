@@ -15,6 +15,11 @@ add_custom_target(
 )
 
 include(cmake/googletest.cmake)
+include(cmake/benchmark.cmake)
+
+add_compile_options(
+  "$<$<AND:$<COMPILE_LANGUAGE:C,CXX>,$<C_COMPILER_ID:GNU,Clang>,$<CONFIG:RelWithDebInfo>>:-fno-omit-frame-pointer>"
+)
 
 option(CMAKE_POSITION_INDEPENDENT_CODE "" ON)
 option(CMAKE_INSTALL_RPATH_USE_LINK_PATH "" ON)
