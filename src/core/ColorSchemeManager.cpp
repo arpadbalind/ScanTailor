@@ -11,6 +11,7 @@
 #include <memory>
 
 #include "ColorScheme.h"
+#include "IconCachingProxyStyle.h"
 
 ColorSchemeManager& ColorSchemeManager::instance() {
   static ColorSchemeManager instance;
@@ -18,12 +19,10 @@ ColorSchemeManager& ColorSchemeManager::instance() {
 }
 
 void ColorSchemeManager::setColorScheme(const ColorScheme& colorScheme) {
-  if (QStyle* style = colorScheme.getStyle()) {
-    qApp->setStyle(style);
-  }
   if (const QPalette* palette = colorScheme.getPalette()) {
-    qApp->setPalette(*palette);
+    QApplication::setPalette(*palette);
   }
+  QApplication::setStyle(std::make_unique<IconCachingProxyStyle>(colorScheme.getStyle()).release());
   if (const QString* styleSheet = colorScheme.getStyleSheet()) {
     qApp->setStyleSheet(*styleSheet);
   }
@@ -39,7 +38,7 @@ QBrush ColorSchemeManager::getColorParam(const QString& colorParam, const QBrush
 
   const auto it = m_colorParams->find(colorParam);
   if (it != m_colorParams->end()) {
-    return { it->second, defaultBrush.style() };
+    return {it->second, defaultBrush.style()};
   } else {
     return defaultBrush;
   }

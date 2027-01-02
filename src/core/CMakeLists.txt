@@ -70,6 +70,7 @@ set(common_sources
     LightColorScheme.cpp LightColorScheme.h
     NativeColorScheme.cpp NativeColorScheme.h
     ColorSchemeManager.cpp ColorSchemeManager.h
+    IconCachingProxyStyle.cpp IconCachingProxyStyle.h
     PageRange.cpp PageRange.h
     SelectedPage.cpp SelectedPage.h
     Utils.cpp Utils.h

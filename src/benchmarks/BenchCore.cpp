@@ -2,7 +2,13 @@
 // Use of this source code is governed by the GNU GPLv3 license that can be found in the LICENSE file.
 
 #include <benchmark/benchmark.h>
+#include <QApplication>
 #include <QRect>
+#include <QStyle>
+#include <QStyleFactory>
+#include <QStyleOptionDockWidget>
+#include <array>
+#include <memory>
 #include <random>
 
 #include "AllocationCounter.h"
@@ -10,6 +16,7 @@
 #include "BinaryImage.h"
 #include "Despeckle.h"
 #include "Dpi.h"
+#include "IconCachingProxyStyle.h"
 #include "NullTaskStatus.h"
 
 namespace {
@@ -28,6 +35,21 @@ constexpr int kMaxSpeckleSize{3};
 
 constexpr unsigned int kSeedPart1{0xCAFEBABEU};
 constexpr unsigned int kSeedPart2{0x8BADF00DU};
+
+constexpr int kDockHeaderWidth{260};
+constexpr int kDockHeaderHeight{28};
+
+void ensureOffscreenQApplication() {
+  if (QApplication::instance() != nullptr) {
+    return;
+  }
+  static int argc{3};
+  static auto arg0{std::to_array("core-benchmarks")};
+  static auto arg1{std::to_array("-platform")};
+  static auto arg2{std::to_array("offscreen")};
+  static std::array<char*, 4> argv{arg0.data(), arg1.data(), arg2.data(), nullptr};
+  static const auto app{std::make_unique<QApplication>(argc, argv.data())};
+}
 
 imageproc::BinaryImage buildSyntheticSpeckledPage() {
   imageproc::BinaryImage page(kPageWidth, kPageHeight, imageproc::BWColor::WHITE);
@@ -70,5 +92,50 @@ void benchDespeckleNormal(benchmark::State& state) {
 }
 
 BENCHMARK(benchDespeckleNormal)->Unit(benchmark::kMillisecond);
+
+void benchDockSubElementRectUncachedFusion(benchmark::State& state) {
+  ensureOffscreenQApplication();
+  const std::unique_ptr<QStyle> fusionStyle{QStyleFactory::create("Fusion")};
+
+  QStyleOptionDockWidget dockOption;
+  dockOption.rect = QRect(0, 0, kDockHeaderWidth, kDockHeaderHeight);
+  dockOption.closable = true;
+  dockOption.floatable = true;
+  dockOption.movable = true;
+
+  const benchmarks::ScopedAllocationCounter allocationCounter(state);
+  for ([[maybe_unused]] const auto _ : state) {
+    QRect closeRect{fusionStyle->subElementRect(QStyle::SE_DockWidgetCloseButton, &dockOption, nullptr)};
+    QRect floatRect{fusionStyle->subElementRect(QStyle::SE_DockWidgetFloatButton, &dockOption, nullptr)};
+    benchmark::DoNotOptimize(closeRect);
+    benchmark::DoNotOptimize(floatRect);
+  }
+}
+
+void benchDockSubElementRectCachedProxy(benchmark::State& state) {
+  ensureOffscreenQApplication();
+  const IconCachingProxyStyle cachingStyle(QStyleFactory::create("Fusion"));
+
+  QStyleOptionDockWidget dockOption;
+  dockOption.rect = QRect(0, 0, kDockHeaderWidth, kDockHeaderHeight);
+  dockOption.closable = true;
+  dockOption.floatable = true;
+  dockOption.movable = true;
+
+  // Warm the cache once (simulating initial dock paint at startup).
+  (void) cachingStyle.subElementRect(QStyle::SE_DockWidgetCloseButton, &dockOption, nullptr);
+  (void) cachingStyle.subElementRect(QStyle::SE_DockWidgetFloatButton, &dockOption, nullptr);
+
+  const benchmarks::ScopedAllocationCounter allocationCounter(state);
+  for ([[maybe_unused]] const auto _ : state) {
+    QRect closeRect{cachingStyle.subElementRect(QStyle::SE_DockWidgetCloseButton, &dockOption, nullptr)};
+    QRect floatRect{cachingStyle.subElementRect(QStyle::SE_DockWidgetFloatButton, &dockOption, nullptr)};
+    benchmark::DoNotOptimize(closeRect);
+    benchmark::DoNotOptimize(floatRect);
+  }
+}
+
+BENCHMARK(benchDockSubElementRectUncachedFusion)->Unit(benchmark::kNanosecond);
+BENCHMARK(benchDockSubElementRectCachedProxy)->Unit(benchmark::kNanosecond);
 
 }  // namespace
