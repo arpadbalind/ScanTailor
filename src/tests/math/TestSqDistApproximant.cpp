@@ -21,7 +21,7 @@ TEST(SqDistApproximantTestSuite, test_point_distance) {
 
   std::uniform_real_distribution<double> dist(-50.0, 50.0);
 
-  auto frand = [&]() { return dist(rng); };
+  const auto frand = [&]() { return dist(rng); };
 
   for (int i = 0; i < 100; ++i) {
     const Vec2d origin{frand(), frand()};
@@ -42,7 +42,7 @@ TEST(SqDistApproximantTestSuite, test_line_distance) {
   std::uniform_real_distribution<double> dist(-50.0, 50.0);
   std::uniform_real_distribution<double> angleDist(0.0, 2.0 * std::numbers::pi);
 
-  auto frand = [&]() { return dist(rng); };
+  const auto frand = [&]() { return dist(rng); };
 
   for (int i = 0; i < 100; ++i) {
     const Vec2d pt1{frand(), frand()};
@@ -71,7 +71,7 @@ TEST(SqDistApproximantTestSuite, test_general_case) {
   std::uniform_real_distribution<double> coeffDist(0.0, 3.0);
   std::bernoulli_distribution coin(0.5);
 
-  auto frand = [&]() { return dist(rng); };
+  const auto frand = [&]() { return dist(rng); };
 
   for (int i = 0; i < 100; ++i) {
     const Vec2d origin{frand(), frand()};
