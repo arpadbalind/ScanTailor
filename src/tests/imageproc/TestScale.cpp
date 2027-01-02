@@ -58,7 +58,7 @@ TEST(ScaleTestSuite, test_null_image) {
 TEST(ScaleTestSuite, test_random_image) {
   GrayImage img(QSize(100, 100));
 
-  auto indices = std::views::iota(0, img.width() * img.height());
+  const auto indices = std::views::iota(0, img.width() * img.height());
 
   static thread_local std::mt19937_64 engine{std::random_device{}()};
   static thread_local std::uniform_int_distribution<uint8_t> dist{0, 255};

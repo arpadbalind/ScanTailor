@@ -97,7 +97,7 @@ TEST(ConnCompEraserExtTestSuite, test_small_image) {
   ConnCompEraserExt eraser4(img, Connectivity::CONN4);
   while (!(cc = eraser4.nextConnComp()).isNull()) {
     const BinaryImage ccImg(eraser4.computeConnCompImage());
-    auto it = std::ranges::find(c4i, ccImg);
+    const auto it = std::ranges::find(c4i, ccImg);
     if (it != c4i.end()) {
       EXPECT_TRUE(checkAlignedImage(eraser4, ccImg));
       c4i.erase(it);
@@ -110,7 +110,7 @@ TEST(ConnCompEraserExtTestSuite, test_small_image) {
   ConnCompEraserExt eraser8(img, Connectivity::CONN8);
   while (!(cc = eraser8.nextConnComp()).isNull()) {
     const BinaryImage ccImg(eraser8.computeConnCompImage());
-    auto it = std::ranges::find(c8i, ccImg);
+    const auto it = std::ranges::find(c8i, ccImg);
     if (it != c8i.end()) {
       EXPECT_TRUE(checkAlignedImage(eraser8, ccImg));
       c8i.erase(it);
